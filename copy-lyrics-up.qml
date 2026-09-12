@@ -20,7 +20,7 @@ MuseScore {
 
       // Parsed by MuseScore 4.4+ before the QML is loaded:
       //4.4 title: "Copy Lyrics Up"
-      //4.4 thumbnailName: "lyrics-wizard.png"
+      //4.4 thumbnailName: "lyrics-spells.png"
       //4.4 categoryCode: "composing-arranging-tools"
 
       requiresScore: true
@@ -29,7 +29,7 @@ MuseScore {
       Component.onCompleted: {
             if (mscoreMajorVersion == 4 && mscoreMinorVersion <= 3) {
                   title = "Copy Lyrics Up";
-                  thumbnailName = "lyrics-wizard.png";
+                  thumbnailName = "lyrics-spells.png";
                   categoryCode = "composing-arranging-tools";
             }
       }
