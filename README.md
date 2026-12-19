@@ -1,7 +1,7 @@
 # Lyrics Spells
 
 A set of small, **headless** MuseScore Studio plugins for selecting and moving
-lyrics between verses, and copying lyrics between staves.  "Headless" means
+lyrics between verses, and splitting lyrics between staves.  "Headless" means
 each plugin has no window and no dialog — it does its work and exits
 immediately.  That makes them usable with a screen reader and entirely
 keyboard-driven: you assign a shortcut to each one and trigger it.
@@ -22,7 +22,7 @@ These plugins are derived from the **Lyrics Wizard** plugin by Andy Lyttle
 (Copyright © 2025, GPL-3.0).  Lyrics Wizard provides the same verse
 selecting/moving operations through a window with checkboxes and buttons; this
 project reimplements that functionality as headless, shortcut-driven plugins
-for screen-reader users, and adds copy-between-staves operations.  All files
+for screen-reader users, and adds non-destructive lyric-splitting.  All files
 remain under the GNU General Public License version 3 — see `LICENSE.md`.
 
 ## Installation
@@ -44,8 +44,7 @@ per plugin and a headless plugin can't ask which action you want.
 
 | Plugin | What it does |
 |--------|--------------|
-| `copy-lyrics-down.qml` | Copy the lyrics on the **top** staff of the selection down to all lower staves. |
-| `copy-lyrics-up.qml` | Copy the lyrics on the **bottom** staff of the selection up to all higher staves. |
+| `split-lyrics.qml` | Fill lyric-free matching chords from the nearest staff with lyrics, without changing existing lyrics. |
 | `move-to-previous-verse.qml` | Move the currently selected lyrics to the previous verse (verse number − 1). |
 | `move-to-next-verse.qml` | Move the currently selected lyrics to the next verse (verse number + 1). |
 | `select-verse-1.qml` … `select-verse-6.qml` | Narrow the current selection to only the lyrics of that one verse. |
@@ -62,24 +61,31 @@ press Delete.
 
 Every plugin runs silently and is a single Ctrl+Z away from being undone.
 
-### Copy Lyrics Down / Copy Lyrics Up
+### Split Lyrics
 
-Copies every verse of lyrics from the top (or bottom) staff of your current
-range selection to all the other staves in the selection, in a single undoable
-step.  Any existing lyrics on the destination chords (within the selection
-range) are replaced.  This is the standard choral operation where the lyric
-line is written once on one staff and needs to appear under every voice.  Verse
-number, syllable joining (BEGIN/MIDDLE/END hyphenation), and melisma extender
-length are all preserved.
+Splits lyrics across matching empty chords in the selected staves, in a single
+undoable step. At each rhythmic position, the plugin fills a chord only when it
+has **no lyrics at all**. It copies every verse from the nearest selected staff
+that has lyrics at that position, whether that staff is above or below. If a
+lyric-bearing staff is equally near above and below, the one above is used.
+Existing lyrics are never removed, changed, or supplemented. Verse number,
+syllable joining (BEGIN/MIDDLE/END hyphenation), and melisma extender length
+are preserved.
 
-1. Make a range selection that spans at least two staves (e.g. click the first
-   note in the source staff, then Shift-click the last note in the farthest
-   staff).
-2. Press your assigned shortcut.
+1. Make a range selection spanning at least two staves and the passage to fill.
+2. Press the assigned **Split Lyrics** shortcut.
 
-If the selection covers only one staff, or the source staff has no lyrics, the
-plugin does nothing — no dialog, no error.  Your selection is preserved
-afterwards, so you can immediately navigate with the arrow keys to verify.
+Lyrics are matched by rhythmic position, not pitch, so the command suits normal
+choral writing. Rests and missing chords are ignored. If the selection covers
+only one staff, has no eligible lyric source, or every matching chord already
+has lyrics, the plugin silently makes no change. Your selection is preserved so
+you can immediately navigate with the arrow keys to verify.
+
+Notes covered by an existing lyric melisma or extender are also left empty: the
+plugin reads lyric spans that began before or within the selection, so it does
+not add a competing syllable to a continuation note. A visual slur by itself is
+not lyric information in MuseScore; make sure sustained syllables are entered
+as a lyric melisma/extender when you want them protected.
 
 ### Move to Previous Verse / Move to Next Verse
 
@@ -157,9 +163,8 @@ want them under every voice.
 
 1. Click the first note on the top staff, Shift-click the last note on the
    bottom staff to make a range selection spanning all four staves.
-2. Run **Copy Lyrics Down**.
-
-(If the lyric line lives on the bottom staff instead, use **Copy Lyrics Up**.)
+2. Run **Split Lyrics**. Empty matching chords on the alto, tenor, and bass
+   staves are filled; lyrics already present anywhere remain unchanged.
 
 ### Laying verses out sequentially (e.g. for a singing-voice synthesizer)
 
@@ -174,8 +179,8 @@ per verse, with the verse to be sung sitting in the verse 1 slot of each copy.
    paste it after itself until you have one copy per verse (five copies for five
    verses).  Each copy still carries all the stacked verses.
 2. If a voice's notes don't all have words yet (e.g. some voices only had
-   placeholder syllables), select a passage spanning all staves and run **Copy
-   Lyrics Down** so every voice carries the full stacked lyrics.
+   placeholder syllables), select a passage spanning all staves and run
+   **Split Lyrics** so empty matching chords receive the full stacked lyrics.
 3. For each copy, select the whole passage across all staves, then press the
    **Reduce to Verse k** shortcut for the verse that copy should sing:
    - 1st copy → **Reduce to Verse 1**

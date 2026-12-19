@@ -1,0 +1,24 @@
+{
+  "sessions": {
+    "01a09688-a35f-7330-96f1-66af7cdac886": {
+      "ordinary_no_progress_guard": {
+        "fingerprint": "ordinary|yes—good catch. direct lyrics were never removed, but an empty melisma-continuation chord could have received a new syllable. i updated split lyrics to protect chords covered by an existing lyric melisma/extender, including one that started before the selected range. they remain empty and are not filled. a **visual slur alone** is separate from lyric data in musescore; it is not a reliable indication of a sustained syllable. for protection, that syllable must be encoded as a lyric melisma/extender. musescore’s plugin api has historically required plugins to determine melismas themselves. [musescore issue #30963](https://github.com/musescore/musescore/issues/30963) validation passed: melisma-protection, non-removal, documentation, and whitespace checks.",
+        "first_seen_at": "2026-09-15T18:03:26.525Z",
+        "last_seen_at": "2026-09-15T18:03:26.525Z",
+        "repeat_count": 1,
+        "last_turn_id": "01a0a637-3059-7b00-a68e-dc50a0cc5d57",
+        "last_thread_id": null
+      }
+    },
+    "01a0a963-6270-76c3-ac80-d03e5c5d1b3c": {
+      "ordinary_no_progress_guard": {
+        "fingerprint": "ordinary|## review result: request changes pending live verification i reviewed and modified **only `split-lyrics.qml`**. ### root cause the plugin treated every lyric-free chord as a new syllable onset. in the fixtures, several such chords are actually: - tie continuations; - slur-based vocal continuations; - explicit melisma continuations. consequently, bass lyrics at matching ticks were copied into sustained female and tenor notes, duplicating “come” and “back.” ### changes made in `split-lyrics.qml`: - reject chords whose notes are all tied from the preceding chord using musescore’s documented `note.tieback`. - protect lyric-bearing slurs included in the range selection. - correct melisma duration calculation by using `lyricticks.ticks` rather than adding a fraction directly to midi ticks. - added compatibility guards around selection-element access. - updated the plugin description and version to 1.1. the relevant musescore apis are documented in the [note api](https://musescore.github.io/musescore_pluginapi_docs/plugins/html/class_ms_1_1_plugin_a_p_i_1_1_note.html) and [fraction api](https://musescore.github.io/musescore_pluginapi_docs/plugins/html/class_ms_1_1_plugin_a_p_i_1_1_fraction_wrapper.html). a fixture simulation now predicts only these additions: - alt: `i` - alt 2: `i` - tenor: `i` it no longer predicts the duplicated “come” or “back.” ### verification passed: - qml delimiter/structural checks - both supplied xml files parse successfully - whitespace validation - static confirmation that tie, slur, and tick-unit guards are active `qmllint` was unavailable, and i could not execute the plugin inside musescore automatically. ### remaining review findings - **medium:** only voice 1 (`voice = 0`) is processed. the fixture’s sopran 2 material is stored in musicxml voice 2 and is ignored. - **medium:** slur protection depends on the slur being returned in `selection.elements`. a selection beginning inside a slur remains a possible boundary case. - **low:** protected-span lookup may become slow on unusually long scores. - **accessibility risk:** the headless shortcut is keyboard-friendly and cannot trap focus, but silent no-op paths provide no screen-reader confirmation. ### manual screen-reader test 1. open `lyrics_before_split_test.xml`. 2. make the same full-range selection and run split lyrics. 3. verify that only the missing “i” syllables are added. 4. confirm no lyrics appear on the tied or slurred continuation notes after “come” and “back.” 5. press ctrl+z once and confirm the entire operation is undone. 6. separately test a selection beginning inside a slur; this is the principal remaining risk.",
+        "first_seen_at": "2026-09-16T09:31:17.280Z",
+        "last_seen_at": "2026-09-16T09:31:17.280Z",
+        "repeat_count": 1,
+        "last_turn_id": "01a0a965-652b-7d60-ac9d-ec30c012293e",
+        "last_thread_id": null
+      }
+    }
+  }
+}
