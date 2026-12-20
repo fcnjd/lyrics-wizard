@@ -1,7 +1,8 @@
 # Lyrics Spells
 
 A set of small, **headless** MuseScore Studio plugins for selecting and moving
-lyrics between verses, and splitting lyrics between staves.  "Headless" means
+lyrics between verses, splitting lyrics between staves, and extending a
+syllable's melisma over the notes that continue it.  "Headless" means
 each plugin has no window and no dialog — it does its work and exits
 immediately.  That makes them usable with a screen reader and entirely
 keyboard-driven: you assign a shortcut to each one and trigger it.
@@ -45,6 +46,7 @@ per plugin and a headless plugin can't ask which action you want.
 | Plugin | What it does |
 |--------|--------------|
 | `split-lyrics.qml` | Fill lyric-free matching chords from the nearest staff with lyrics, without changing existing lyrics. |
+| `extend-lyrics.qml` | Grow a syllable's melisma over following lyric-free notes that continue it (per verse). |
 | `move-to-previous-verse.qml` | Move the currently selected lyrics to the previous verse (verse number − 1). |
 | `move-to-next-verse.qml` | Move the currently selected lyrics to the next verse (verse number + 1). |
 | `select-verse-1.qml` … `select-verse-6.qml` | Narrow the current selection to only the lyrics of that one verse. |
@@ -86,6 +88,31 @@ plugin reads lyric spans that began before or within the selection, so it does
 not add a competing syllable to a continuation note. A visual slur by itself is
 not lyric information in MuseScore; make sure sustained syllables are entered
 as a lyric melisma/extender when you want them protected.
+
+### Extend Lyrics
+
+Marks lyric-free notes that continue the previous syllable as a **melisma**, in a
+single undoable step. Within a range selection, every chord that has no lyrics
+at all and begins exactly where the previous chord of the same staff and voice
+ends gets the preceding syllable's extender line grown over it — separately for
+each verse, so every verse row keeps its own melisma. A rest breaks the
+continuation, existing lyrics are never changed or removed, and an extender that
+already reaches far enough is left alone.
+
+Why: MuseScore exports a melisma as `<extend/>` in the MusicXML, and converters
+for singing-voice synthesizers (e.g. LibreSVIP → OpenUTAU) turn exactly that
+into a `+~` note, meaning "the previous syllable continues here". A lyric-free
+note *without* a melisma becomes the converter's default phoneme (`la`) instead,
+so a held syllable comes out wrong — one per note that carries no lyric
+information at all. This plugin is the one-press way to mark those notes.
+
+1. Select the passage spanning the staves you want to fix (Ctrl+A selects the
+   whole score).
+2. Press the assigned **Extend Lyrics** shortcut.
+
+Without a range selection the plugin processes the whole score, as Split Lyrics
+does. Everything is one Ctrl+Z away.  (Tested with MuseScore Studio 4.7.8 on
+Linux.)
 
 ### Move to Previous Verse / Move to Next Verse
 
@@ -181,6 +208,10 @@ per verse, with the verse to be sung sitting in the verse 1 slot of each copy.
 2. If a voice's notes don't all have words yet (e.g. some voices only had
    placeholder syllables), select a passage spanning all staves and run
    **Split Lyrics** so empty matching chords receive the full stacked lyrics.
+   Then run **Extend Lyrics** on the same selection: the lower voices often
+   have more notes than the melody, and a syllable held over them needs its
+   melisma so that a singing-voice synthesizer hears a continuation instead of
+   a fresh "la" syllable.
 3. For each copy, select the whole passage across all staves, then press the
    **Reduce to Verse k** shortcut for the verse that copy should sing:
    - 1st copy → **Reduce to Verse 1**
